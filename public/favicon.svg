@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Yakoyo Nigerian Kitchen">
+  <defs>
+    <linearGradient id="yakoyo-gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#C8933B" />
+      <stop offset="28%" stop-color="#F2D27E" />
+      <stop offset="55%" stop-color="#C68E36" />
+      <stop offset="82%" stop-color="#EECA72" />
+      <stop offset="100%" stop-color="#B8802C" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="#31243E" />
+  <circle cx="256" cy="256" r="204" fill="none" stroke="url(#yakoyo-gold)" stroke-width="11" />
+  <path
+    d="M 119 334 A 158 158 0 0 0 393 334"
+    fill="none"
+    stroke="#CF582E"
+    stroke-width="31"
+    stroke-linecap="butt"
+  />
+  <path
+    d="M 164 156 H 244 V 201 H 236 L 256 241 L 276 201 H 268 V 156 H 348 V 201 H 329 L 289 278 V 309 H 304 V 354 H 208 V 309 H 223 V 278 L 183 201 H 164 Z"
+    fill="#F7F1E1"
+  />
+</svg>

@@ -3,23 +3,29 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Yakoyo — Nigerian Native Kitchen</title>
+    <title>Yakoyo Nigerian Kitchen</title>
     <meta
       name="description"
-      content="Yakoyo Nigerian native kitchen showcasing ten signature ceramic bowls on an animated overhead marble lazy-susan carousel."
+      content="Yakoyo Nigerian Kitchen showcasing fifteen signature ceramic bowls of native Nigerian cuisine on an animated overhead marble lazy-susan carousel."
     />
-    <meta property="og:title" content="Yakoyo — Nigerian Native Kitchen" />
+    <meta property="og:title" content="Yakoyo Nigerian Kitchen" />
     <meta
       property="og:description"
-      content="Yakoyo Nigerian native kitchen showcasing ten signature ceramic bowls on an animated overhead marble lazy-susan carousel."
+      content="Yakoyo Nigerian Kitchen showcasing fifteen signature ceramic bowls of native Nigerian cuisine on an animated overhead marble lazy-susan carousel."
     />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="theme-color" content="#34284A" />
+    <meta name="theme-color" content="#31243E" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Yakoyo" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
     <link rel="icon" href="/favicon.ico" sizes="any" />
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
-    <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -875,7 +881,7 @@
         </button>
       </div>
       <div class="drawer-body">
-        <p class="menu-intro">Ten classic Nigerian bowls plated hot in ceramic stoneware. Select any dish to rotate it to the front.</p>
+        <p class="menu-intro">Fifteen signature Nigerian bowls plated hot in ceramic stoneware. Select any dish to rotate it to the front.</p>
         <ul class="menu-list" id="menuList"></ul>
       </div>
       <div class="drawer-foot">
@@ -1016,11 +1022,56 @@
           {
             lines: ["TUWO /", "MIYAN KUKA"],
             label: "Tuwo & Miyan Kuka",
-            desc: "Northern baobab leaf soup swirled with spiced red oil, braised beef, and dried fish with soft tuwo shinkafa.",
+            desc: "Northern baobab leaf soup swirled with spiced red oil, braised beef, and dried fish beside soft tuwo shinkafa.",
             price: 8500,
             bg: "#DCE0A3",
             ink: "#2E3714",
             src: "/src/assets/images/coupe-9.webp",
+          },
+          {
+            lines: ["NKWOBI /", "UGBA"],
+            label: "Nkwobi & Ugba",
+            desc: "Eastern delicacy of tender braised cow foot tossed in velvety whipped palm-oil potash sauce with shredded ugba oil bean, utazi leaves, and red onion.",
+            price: 11000,
+            bg: "#F2C9B6",
+            ink: "#4A2016",
+            src: "/src/assets/images/coupe-10.webp",
+          },
+          {
+            lines: ["OGBONO /", "EBA"],
+            label: "Ogbono & Yellow Eba",
+            desc: "Silky roasted wild-mango seed draw soup layered with ugwu leaves, smoked mackerel, braised beef, and kpomo alongside toasted yellow garri eba.",
+            price: 8500,
+            bg: "#BFD8B8",
+            ink: "#1E3B1B",
+            src: "/src/assets/images/coupe-11.webp",
+          },
+          {
+            lines: ["ASARO /", "EJA KIKA"],
+            label: "Asaro & Eja Kika",
+            desc: "Creamy Yoruba white-yam pottage simmered in smoky tatashe pepper, crayfish, and palm oil, topped with charred smoked mackerel and caramelized dodo.",
+            price: 8000,
+            bg: "#D6C2EB",
+            ink: "#331F4D",
+            src: "/src/assets/images/coupe-12.webp",
+          },
+          {
+            lines: ["EDIKAIKONG /", "SEMO"],
+            label: "Edikaikong & Semovita",
+            desc: "Calabar heirloom soup overflowing with finely chopped ugwu and waterleaf, seared beef, shredded dried stockfish, and periwinkles paired with smooth semovita.",
+            price: 10000,
+            bg: "#EEDCA8",
+            ink: "#45310E",
+            src: "/src/assets/images/coupe-13.webp",
+          },
+          {
+            lines: ["EWA AGOYIN /", "DODO"],
+            label: "Ewa Agoyin & Dodo",
+            desc: "Melt-in-the-mouth mashed honey beans crowned with dark-ruby slow-fried dried chili and crispy caramelized onion sauce beside sweet fried plantain.",
+            price: 7000,
+            bg: "#F0BAC7",
+            ink: "#4D1928",
+            src: "/src/assets/images/coupe-14.webp",
           },
         ];
         const COUNT = FLAVOURS.length;

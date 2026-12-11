@@ -1,6 +1,6 @@
 {
   "name": "Yakoyo",
-  "description": "Yakoyo Nigerian native kitchen showcasing ten signature ceramic bowls on an animated overhead marble lazy-susan carousel.",
+  "description": "Yakoyo Nigerian Kitchen showcasing fifteen signature ceramic bowls of native Nigerian cuisine on an animated overhead marble lazy-susan carousel.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }
