@@ -6,15 +6,20 @@
     <title>Yakoyo — Nigerian Native Kitchen</title>
     <meta
       name="description"
-      content="Yakoyo Nigerian native kitchen showcasing five signature ceramic bowls on an animated overhead marble lazy-susan carousel."
+      content="Yakoyo Nigerian native kitchen showcasing ten signature ceramic bowls on an animated overhead marble lazy-susan carousel."
     />
     <meta property="og:title" content="Yakoyo — Nigerian Native Kitchen" />
     <meta
       property="og:description"
-      content="Yakoyo Nigerian native kitchen showcasing five signature ceramic bowls on an animated overhead marble lazy-susan carousel."
+      content="Yakoyo Nigerian native kitchen showcasing ten signature ceramic bowls on an animated overhead marble lazy-susan carousel."
     />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#34284A" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -870,7 +875,7 @@
         </button>
       </div>
       <div class="drawer-body">
-        <p class="menu-intro">Five classic Nigerian bowls plated hot in ceramic stoneware. Select any dish to rotate it to the front.</p>
+        <p class="menu-intro">Ten classic Nigerian bowls plated hot in ceramic stoneware. Select any dish to rotate it to the front.</p>
         <ul class="menu-list" id="menuList"></ul>
       </div>
       <div class="drawer-foot">
@@ -972,7 +977,53 @@
             ink: "#2D2F63",
             src: "/src/assets/images/coupe-4.webp",
           },
+          {
+            lines: ["PEPPER SOUP /", "AGIDI"],
+            label: "Pepper Soup & Agidi",
+            desc: "Aromatic spiced catfish pepper soup infused with scent leaves and chili alongside cool corn agidi.",
+            price: 9500,
+            bg: "#A8CEBE",
+            ink: "#1C3D31",
+            src: "/src/assets/images/coupe-5.webp",
+          },
+          {
+            lines: ["BANGA /", "STARCH"],
+            label: "Banga & Starch",
+            desc: "Velvety Niger Delta palm-nut stew with grilled prawns, beef, and periwinkle beside warm cassava starch.",
+            price: 10500,
+            bg: "#F0B9A0",
+            ink: "#4F2114",
+            src: "/src/assets/images/coupe-6.webp",
+          },
+          {
+            lines: ["AFANG /", "FUFU"],
+            label: "Afang & Fufu",
+            desc: "Rich Calabar okazi and waterleaf stew slow-cooked with smoked fish, beef, and kpomo paired with soft fufu.",
+            price: 9500,
+            bg: "#B6C7E8",
+            ink: "#1E2E52",
+            src: "/src/assets/images/coupe-7.webp",
+          },
+          {
+            lines: ["MOI MOI /", "PAP"],
+            label: "Moi Moi & Pap",
+            desc: "Silky steamed black-eyed pea pudding crowned with boiled egg and mackerel beside warm creamed akamu.",
+            price: 6500,
+            bg: "#DFBCE6",
+            ink: "#3E1E4A",
+            src: "/src/assets/images/coupe-8.webp",
+          },
+          {
+            lines: ["TUWO /", "MIYAN KUKA"],
+            label: "Tuwo & Miyan Kuka",
+            desc: "Northern baobab leaf soup swirled with spiced red oil, braised beef, and dried fish with soft tuwo shinkafa.",
+            price: 8500,
+            bg: "#DCE0A3",
+            ink: "#2E3714",
+            src: "/src/assets/images/coupe-9.webp",
+          },
         ];
+        const COUNT = FLAVOURS.length;
 
         const PROP_DEFS = [
           { key: "peppers", sheet: GARNISH_SHEET, box: [157, 63, 340, 295] },
@@ -1075,7 +1126,7 @@
         }
 
         function mod5(n) {
-          return ((n % 5) + 5) % 5;
+          return ((n % COUNT) + COUNT) % COUNT;
         }
 
         const coupes = [];
@@ -1108,10 +1159,12 @@
         function goToIndex(targetIdx) {
           const base = manualAnim ? currentPos : step;
           let diff = mod5(targetIdx - Math.round(base));
-          if (diff >= 3) diff -= 5;
+          if (diff >= COUNT / 2) diff -= COUNT;
           const targetPos = base + diff;
           if (Math.abs(targetPos - currentPos) < 0.001) return;
-          const duration = reducedMotion ? 1 : TURN * (Math.abs(diff) > 1 ? 1.25 : 1);
+          const duration = reducedMotion
+            ? 1
+            : TURN * Math.min(1.6, 1 + (Math.abs(diff) - 1) * 0.18);
           manualAnim = {
             from: currentPos,
             to: targetPos,
@@ -1185,7 +1238,7 @@
 
             const name = document.createElement("span");
             name.className = "menu-name";
-            name.textContent = "0" + (idx + 1) + ". " + item.label;
+            name.textContent = String(idx + 1).padStart(2, "0") + ". " + item.label;
 
             const price = document.createElement("span");
             price.className = "menu-price";
@@ -1606,18 +1659,31 @@
 
           const frontNearest = mod5(Math.round(p));
 
-          for (let i = 0; i < 5; i++) {
+          for (let i = 0; i < COUNT; i++) {
             let diff = mod5(i - p);
-            if (diff >= 2.5) diff -= 5;
+            if (diff >= COUNT / 2) diff -= COUNT;
+            const ad = Math.abs(diff);
+            const img = coupes[i];
+            const sh = shadows[i];
+
+            if (ad > 2.35) {
+              img.style.visibility = "hidden";
+              img.style.pointerEvents = "none";
+              sh.style.visibility = "hidden";
+              continue;
+            }
+
+            img.style.visibility = "visible";
+            img.style.pointerEvents = "auto";
+            sh.style.visibility = "visible";
+
             const angleRad = ((90 - diff * STEP_DEG) * Math.PI) / 180;
             const x = cx + R * Math.cos(angleRad);
             const y = cy + R * Math.sin(angleRad);
-            const ad = Math.abs(diff);
             const scale = ad <= 1 ? 1 + (ratio - 1) * ad : ratio - (ad - 1) * 0.08;
             const rot = (p - i) * STEP_DEG;
             const z = 4 + Math.round(100 - ad * 20);
 
-            const img = coupes[i];
             img.style.zIndex = String(z);
             img.style.transform =
               "translate3d(" +
@@ -1631,7 +1697,6 @@
               "deg)";
             img.classList.toggle("is-front", i === frontNearest);
 
-            const sh = shadows[i];
             sh.style.zIndex = String(z - 1);
             sh.style.transform =
               "translate3d(" +
@@ -1706,7 +1771,7 @@
             } else if (elapsed < HOLD + TURN) {
               currentPos = step + easeInOut((elapsed - HOLD) / TURN);
             } else {
-              step = (step + 1) % 5;
+              step = (step + 1) % COUNT;
               phaseStart += HOLD + TURN;
               currentPos = step;
             }
