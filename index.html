@@ -1,0 +1,1839 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Yakoyo — Nigerian Native Kitchen</title>
+    <meta
+      name="description"
+      content="Yakoyo Nigerian native kitchen showcasing five signature ceramic bowls on an animated overhead marble lazy-susan carousel."
+    />
+    <meta property="og:title" content="Yakoyo — Nigerian Native Kitchen" />
+    <meta
+      property="og:description"
+      content="Yakoyo Nigerian native kitchen showcasing five signature ceramic bowls on an animated overhead marble lazy-susan carousel."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Archivo:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --u: 1px;
+        --hs: 760;
+        --bg: #9c8fd0;
+        --ink: #34284a;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Archivo", system-ui, -apple-system, sans-serif;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        touch-action: pan-y;
+      }
+
+      button {
+        font-family: inherit;
+        cursor: pointer;
+      }
+
+      button:focus-visible,
+      input:focus-visible {
+        outline: 2px solid currentColor;
+        outline-offset: 3px;
+      }
+
+      .hero {
+        position: fixed;
+        inset: 0;
+        overflow: hidden;
+        opacity: 0;
+        transition: opacity 0.6s ease;
+      }
+
+      .hero.ready {
+        opacity: 1;
+      }
+
+      .waves {
+        position: absolute;
+        inset: 0;
+        opacity: 0.5;
+        pointer-events: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='28' viewBox='0 0 120 28'%3E%3Cpath d='M0 14 C 15 4, 30 4, 45 14 S 75 24, 90 14 S 112 6, 120 14' fill='none' stroke='rgba(30,20,50,0.16)' stroke-width='1.1'/%3E%3C/svg%3E");
+        background-repeat: repeat;
+        background-size: calc(120 * var(--u)) calc(28 * var(--u));
+      }
+
+      .vignette {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        z-index: 12;
+        background: radial-gradient(
+          ellipse 75% 70% at 50% 45%,
+          transparent 55%,
+          rgba(20, 10, 40, 0.22) 100%
+        );
+      }
+
+      .stage {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: calc(1440 * var(--u));
+        height: calc(900 * var(--u));
+        transform: translate(-50%, -50%);
+      }
+
+      body.portrait .stage {
+        width: calc(390 * var(--u));
+        height: calc(var(--hs) * var(--u));
+      }
+
+      .ring-shadow,
+      .ring {
+        position: absolute;
+        left: 0;
+        top: 0;
+        border-radius: 50%;
+        pointer-events: none;
+        will-change: transform;
+      }
+
+      .ring-shadow {
+        z-index: 1;
+      }
+
+      .ring {
+        z-index: 2;
+        background-repeat: no-repeat;
+        transform-origin: center center;
+      }
+
+      .title {
+        position: absolute;
+        left: 50%;
+        top: calc(616 * var(--u));
+        width: auto;
+        margin: 0;
+        z-index: 3;
+        font-family: "Dela Gothic One", sans-serif;
+        font-weight: 400;
+        line-height: 1;
+        letter-spacing: -0.01em;
+        white-space: nowrap;
+        text-align: center;
+        color: var(--ink);
+        transform: translateX(-50%);
+        user-select: none;
+        pointer-events: none;
+      }
+
+      body.portrait .title {
+        left: 50%;
+        width: auto;
+        transform: translateX(-50%);
+      }
+
+      .coupe-shadow {
+        position: absolute;
+        left: 0;
+        top: 0;
+        border-radius: 50%;
+        pointer-events: none;
+        transform-origin: center center;
+        will-change: transform;
+        background: radial-gradient(
+          circle,
+          rgba(25, 12, 45, 0.3) 0%,
+          rgba(25, 12, 45, 0.14) 48%,
+          transparent 70%
+        );
+      }
+
+      .coupe {
+        position: absolute;
+        left: 0;
+        top: 0;
+        display: block;
+        border-radius: 50%;
+        object-fit: contain;
+        transform-origin: center center;
+        will-change: transform;
+        user-select: none;
+        -webkit-user-drag: none;
+        cursor: pointer;
+      }
+
+      .coupe.is-front {
+        cursor: default;
+      }
+
+      .coupe-fallback {
+        background: radial-gradient(
+          circle at 38% 35%,
+          rgba(255, 252, 246, 0.96) 0%,
+          rgba(232, 220, 204, 0.96) 86%,
+          rgba(182, 146, 86, 1) 100%
+        );
+      }
+
+      .prop {
+        position: absolute;
+        left: 0;
+        top: 0;
+        background-repeat: no-repeat;
+        pointer-events: none;
+        transform-origin: center center;
+        z-index: 5;
+        filter: drop-shadow(0 calc(6 * var(--u)) calc(8 * var(--u)) rgba(25, 12, 45, 0.22));
+      }
+
+      .eyebrow {
+        position: absolute;
+        left: calc(158 * var(--u));
+        top: calc(455 * var(--u));
+        z-index: 6;
+        display: flex;
+        align-items: center;
+        gap: calc(18 * var(--u));
+        font-weight: 600;
+        font-size: max(9px, calc(15 * var(--u)));
+        letter-spacing: 0.42em;
+        color: var(--ink);
+        text-transform: uppercase;
+        white-space: nowrap;
+        user-select: none;
+      }
+
+      .eyebrow::before,
+      .eyebrow::after {
+        content: "";
+        display: block;
+        width: calc(64 * var(--u));
+        height: max(1px, calc(1.5 * var(--u)));
+        background: currentColor;
+        flex-shrink: 0;
+      }
+
+      .eyebrow::after {
+        margin-left: calc(-6 * var(--u));
+      }
+
+      .flavour {
+        position: absolute;
+        left: calc(190 * var(--u));
+        top: calc(497 * var(--u));
+        margin: 0;
+        z-index: 6;
+        font-weight: 700;
+        font-size: max(11px, calc(21 * var(--u)));
+        line-height: 1.28;
+        letter-spacing: 0.2em;
+        color: var(--ink);
+        text-transform: uppercase;
+        white-space: nowrap;
+        will-change: transform, opacity;
+      }
+
+      .buy {
+        position: absolute;
+        left: calc(190 * var(--u));
+        top: calc(572 * var(--u));
+        width: calc(156 * var(--u));
+        height: calc(50 * var(--u));
+        min-width: 96px;
+        min-height: 36px;
+        padding: 0;
+        z-index: 6;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: max(1.5px, calc(2 * var(--u))) solid var(--ink);
+        border-radius: calc(8 * var(--u));
+        background: transparent;
+        color: var(--ink);
+        font-weight: 600;
+        font-size: max(9px, calc(14 * var(--u)));
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        white-space: nowrap;
+        transition:
+          background-color 0.2s ease,
+          color 0.2s ease,
+          transform 0.16s ease;
+      }
+
+      .buy:hover,
+      .buy.added {
+        background: var(--ink);
+        color: var(--bg);
+      }
+
+      .buy:active {
+        transform: scale(0.97);
+      }
+
+      body.portrait .eyebrow {
+        left: 50%;
+        transform: translateX(-50%);
+        gap: calc(12 * var(--u));
+        font-size: max(10px, calc(12 * var(--u)));
+      }
+
+      body.portrait .eyebrow::before,
+      body.portrait .eyebrow::after {
+        width: calc(40 * var(--u));
+      }
+
+      body.portrait .flavour {
+        left: 0;
+        right: 0;
+        text-align: center;
+        font-size: max(14px, calc(17 * var(--u)));
+      }
+
+      body.portrait .buy {
+        left: 50%;
+        transform: translateX(-50%);
+        width: calc(140 * var(--u));
+        height: calc(46 * var(--u));
+        min-height: 44px;
+        font-size: max(11px, calc(13 * var(--u)));
+      }
+
+      body.portrait .buy:active {
+        transform: translateX(-50%) scale(0.97);
+      }
+
+      .nav-btn {
+        position: absolute;
+        top: calc(26 * var(--u));
+        width: calc(60 * var(--u));
+        height: calc(60 * var(--u));
+        min-width: 44px;
+        min-height: 44px;
+        padding: 0;
+        border: max(1.2px, calc(1.5 * var(--u))) solid
+          color-mix(in srgb, #ffffff 55%, transparent);
+        border-radius: calc(14 * var(--u));
+        background: transparent;
+        color: #ffffff;
+        z-index: 20;
+        display: grid;
+        place-items: center;
+        transition: background-color 0.25s ease, transform 0.16s ease;
+      }
+
+      .nav-btn:hover {
+        background: rgba(255, 255, 255, 0.14);
+      }
+
+      .nav-btn:active {
+        transform: scale(0.95);
+      }
+
+      .nav-btn svg {
+        width: calc(24 * var(--u));
+        height: calc(24 * var(--u));
+        min-width: 18px;
+        min-height: 18px;
+        display: block;
+      }
+
+      .nav-menu {
+        left: calc(40 * var(--u));
+      }
+
+      .nav-cart {
+        right: calc(40 * var(--u));
+      }
+
+      .cart-count {
+        position: absolute;
+        top: -6px;
+        right: -6px;
+        min-width: 21px;
+        height: 21px;
+        padding: 0 5px;
+        border-radius: 6px;
+        background: #ffffff;
+        color: var(--ink);
+        font-size: 11px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        display: grid;
+        place-items: center;
+        opacity: 0;
+        transform: scale(0.6);
+        pointer-events: none;
+        transition: opacity 0.2s ease, transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        box-shadow: 0 3px 10px rgba(20, 10, 40, 0.22);
+      }
+
+      .cart-count.visible {
+        opacity: 1;
+        transform: scale(1);
+      }
+
+      body.portrait .nav-btn {
+        top: calc(18 * var(--u));
+        width: calc(48 * var(--u));
+        height: calc(48 * var(--u));
+        border-radius: calc(12 * var(--u));
+      }
+
+      body.portrait .nav-btn svg {
+        width: calc(21 * var(--u));
+        height: calc(21 * var(--u));
+      }
+
+      body.portrait .nav-menu {
+        left: calc(18 * var(--u));
+      }
+
+      body.portrait .nav-cart {
+        right: calc(18 * var(--u));
+      }
+
+      /* Slide-over drawers (menu & cart) */
+      .backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 30;
+        background: rgba(18, 10, 30, 0.36);
+        backdrop-filter: blur(4px);
+        -webkit-backdrop-filter: blur(4px);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.24s ease;
+      }
+
+      .backdrop.open {
+        opacity: 1;
+        pointer-events: auto;
+      }
+
+      .drawer {
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        width: min(410px, 92vw);
+        z-index: 40;
+        display: flex;
+        flex-direction: column;
+        background: color-mix(in srgb, var(--bg) 90%, #ffffff 10%);
+        color: var(--ink);
+        box-shadow: 0 24px 64px rgba(18, 10, 30, 0.28);
+        transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      .drawer-left {
+        left: 0;
+        border-right: 1px solid color-mix(in srgb, var(--ink) 18%, transparent);
+        transform: translateX(-100%);
+      }
+
+      .drawer-right {
+        right: 0;
+        border-left: 1px solid color-mix(in srgb, var(--ink) 18%, transparent);
+        transform: translateX(100%);
+      }
+
+      .drawer.open {
+        transform: translateX(0);
+      }
+
+      .drawer-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 24px 26px 20px;
+        border-bottom: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
+      }
+
+      .drawer-brand {
+        margin: 0;
+        font-family: "Dela Gothic One", sans-serif;
+        font-size: 20px;
+        font-weight: 400;
+        letter-spacing: -0.01em;
+      }
+
+      .drawer-title {
+        margin: 0;
+        font-size: 16px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .drawer-close {
+        width: 40px;
+        height: 40px;
+        border: 1.5px solid color-mix(in srgb, var(--ink) 32%, transparent);
+        border-radius: 10px;
+        background: transparent;
+        color: var(--ink);
+        display: grid;
+        place-items: center;
+        transition: background-color 0.2s ease;
+      }
+
+      .drawer-close:hover {
+        background: color-mix(in srgb, var(--ink) 10%, transparent);
+      }
+
+      .drawer-body {
+        flex: 1;
+        overflow-y: auto;
+        padding: 18px 26px;
+      }
+
+      .menu-intro {
+        margin: 0 0 18px;
+        font-size: 14px;
+        line-height: 1.55;
+        color: color-mix(in srgb, var(--ink) 80%, transparent);
+      }
+
+      .menu-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .menu-item-btn {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 14px 10px;
+        border: 0;
+        border-top: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
+        border-radius: 0;
+        background: transparent;
+        color: var(--ink);
+        text-align: left;
+        transition: background-color 0.18s ease, padding-left 0.18s ease;
+      }
+
+      .menu-item-btn:hover {
+        background: color-mix(in srgb, var(--ink) 7%, transparent);
+      }
+
+      .menu-item-btn.active {
+        background: color-mix(in srgb, var(--ink) 11%, transparent);
+      }
+
+      .menu-thumb {
+        width: 58px;
+        height: 58px;
+        flex-shrink: 0;
+        border-radius: 50%;
+        object-fit: cover;
+        filter: drop-shadow(0 4px 6px rgba(25, 12, 45, 0.22));
+      }
+
+      .menu-meta {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .menu-row {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .menu-name {
+        font-size: 14px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+      }
+
+      .menu-price {
+        font-size: 14px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+
+      .menu-desc {
+        margin: 4px 0 0;
+        font-size: 12.5px;
+        line-height: 1.42;
+        color: color-mix(in srgb, var(--ink) 76%, transparent);
+      }
+
+      .drawer-foot {
+        padding: 18px 26px 24px;
+        border-top: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .secondary-btn,
+      .primary-btn {
+        width: 100%;
+        min-height: 44px;
+        padding: 11px 18px;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        transition: background-color 0.2s ease, color 0.2s ease, opacity 0.2s ease;
+      }
+
+      .secondary-btn {
+        border: 1.5px solid var(--ink);
+        background: transparent;
+        color: var(--ink);
+      }
+
+      .secondary-btn:hover {
+        background: color-mix(in srgb, var(--ink) 10%, transparent);
+      }
+
+      .primary-btn {
+        border: 1.5px solid var(--ink);
+        background: var(--ink);
+        color: color-mix(in srgb, var(--bg) 82%, #ffffff 18%);
+      }
+
+      .primary-btn:hover {
+        opacity: 0.9;
+      }
+
+      .kitchen-note {
+        margin: 0;
+        font-size: 12px;
+        color: color-mix(in srgb, var(--ink) 72%, transparent);
+        text-align: center;
+      }
+
+      .cart-empty {
+        padding: 48px 8px;
+        text-align: center;
+      }
+
+      .cart-empty p {
+        margin: 0 0 20px;
+        font-size: 14.5px;
+        line-height: 1.55;
+        color: color-mix(in srgb, var(--ink) 78%, transparent);
+      }
+
+      .cart-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .cart-item {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 14px 0;
+        border-bottom: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
+      }
+
+      .cart-thumb {
+        width: 54px;
+        height: 54px;
+        border-radius: 50%;
+        object-fit: cover;
+        flex-shrink: 0;
+        filter: drop-shadow(0 3px 5px rgba(25, 12, 45, 0.2));
+      }
+
+      .cart-info {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .cart-name {
+        font-size: 13.5px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+      }
+
+      .cart-unit {
+        margin-top: 2px;
+        font-size: 13px;
+        font-variant-numeric: tabular-nums;
+        color: color-mix(in srgb, var(--ink) 74%, transparent);
+      }
+
+      .qty-group {
+        display: inline-flex;
+        align-items: center;
+        border: 1.5px solid color-mix(in srgb, var(--ink) 32%, transparent);
+        border-radius: 8px;
+        overflow: hidden;
+      }
+
+      .qty-btn {
+        width: 32px;
+        height: 32px;
+        border: 0;
+        background: transparent;
+        color: var(--ink);
+        font-size: 16px;
+        font-weight: 600;
+        display: grid;
+        place-items: center;
+      }
+
+      .qty-btn:hover {
+        background: color-mix(in srgb, var(--ink) 10%, transparent);
+      }
+
+      .qty-val {
+        min-width: 24px;
+        text-align: center;
+        font-size: 13px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .field-wrap {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        margin-top: 18px;
+      }
+
+      .field-label {
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        color: color-mix(in srgb, var(--ink) 80%, transparent);
+      }
+
+      .field-input {
+        width: 100%;
+        padding: 10px 12px;
+        border: 1.5px solid color-mix(in srgb, var(--ink) 28%, transparent);
+        border-radius: 8px;
+        background: color-mix(in srgb, #ffffff 35%, transparent);
+        color: var(--ink);
+        font-family: inherit;
+        font-size: 14px;
+      }
+
+      .field-input::placeholder {
+        color: color-mix(in srgb, var(--ink) 50%, transparent);
+      }
+
+      .summary-row {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        font-size: 14px;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .summary-total {
+        font-size: 17px;
+        font-weight: 700;
+      }
+
+      .receipt {
+        padding: 36px 8px;
+        text-align: center;
+      }
+
+      .receipt-ref {
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        font-variant-numeric: tabular-nums;
+        opacity: 0.78;
+      }
+
+      .receipt h3 {
+        margin: 10px 0 8px;
+        font-size: 22px;
+        font-weight: 700;
+      }
+
+      .receipt p {
+        margin: 0 0 22px;
+        font-size: 14px;
+        line-height: 1.55;
+        color: color-mix(in srgb, var(--ink) 80%, transparent);
+      }
+
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .hero,
+        .drawer,
+        .backdrop,
+        .buy,
+        .nav-btn,
+        .cart-count {
+          transition: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="hero" id="hero" aria-label="Yakoyo Nigerian Native Kitchen">
+      <div class="waves" aria-hidden="true"></div>
+      <div class="stage" id="stage">
+        <div class="ring-shadow" id="ringShadow" aria-hidden="true"></div>
+        <div class="ring" id="ring" aria-hidden="true"></div>
+        <h1 class="title" id="title">YAKOYO</h1>
+        <div class="eyebrow">NATIVE</div>
+        <p class="flavour" id="flavour" aria-live="polite">JOLLOF /<br />SUYA</p>
+        <button class="buy" id="buyBtn" type="button">BUY NOW</button>
+      </div>
+      <div class="vignette" aria-hidden="true"></div>
+      <button
+        class="nav-btn nav-menu"
+        id="menuBtn"
+        type="button"
+        aria-label="Open menu"
+        aria-controls="menuDrawer"
+        aria-expanded="false"
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+          <path d="M4 7h16M4 12h16M4 17h16" />
+        </svg>
+      </button>
+      <button
+        class="nav-btn nav-cart"
+        id="cartBtn"
+        type="button"
+        aria-label="Cart"
+        aria-controls="cartDrawer"
+        aria-expanded="false"
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 4h2.2l2.1 10.2a1.6 1.6 0 0 0 1.6 1.3h7.9a1.6 1.6 0 0 0 1.6-1.2L20 8H6.2" />
+          <circle cx="9.5" cy="19.5" r="1.3" />
+          <circle cx="17" cy="19.5" r="1.3" />
+        </svg>
+        <span class="cart-count" id="cartCount" aria-hidden="true">0</span>
+      </button>
+      <span class="sr-only" id="srStatus" aria-live="polite"></span>
+    </main>
+
+    <div class="backdrop" id="backdrop"></div>
+
+    <aside class="drawer drawer-left" id="menuDrawer" aria-label="Yakoyo menu" aria-hidden="true">
+      <div class="drawer-head">
+        <h2 class="drawer-brand">YAKOYO</h2>
+        <button class="drawer-close" type="button" data-close-drawer aria-label="Close menu">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18" />
+          </svg>
+        </button>
+      </div>
+      <div class="drawer-body">
+        <p class="menu-intro">Five classic Nigerian bowls plated hot in ceramic stoneware. Select any dish to rotate it to the front.</p>
+        <ul class="menu-list" id="menuList"></ul>
+      </div>
+      <div class="drawer-foot">
+        <button class="secondary-btn" id="togglePlayBtn" type="button">Pause rotation</button>
+        <p class="kitchen-note">Victoria Island, Lagos · Open daily 11:00–22:00</p>
+      </div>
+    </aside>
+
+    <aside class="drawer drawer-right" id="cartDrawer" aria-label="Order bag" aria-hidden="true">
+      <div class="drawer-head">
+        <h2 class="drawer-title">Your Bag</h2>
+        <button class="drawer-close" type="button" data-close-drawer aria-label="Close bag">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18" />
+          </svg>
+        </button>
+      </div>
+      <div class="drawer-body" id="cartBody"></div>
+      <div class="drawer-foot" id="cartFoot" hidden>
+        <div class="summary-row">
+          <span>Delivery</span>
+          <span>₦1,500</span>
+        </div>
+        <div class="summary-row summary-total">
+          <span>Total</span>
+          <span id="cartTotal">₦0</span>
+        </div>
+        <button class="primary-btn" id="checkoutBtn" type="button">Place order</button>
+      </div>
+    </aside>
+
+    <script>
+      (function () {
+        const COUPE_FILL = 0.985;
+        const RING_OUTER = 462.5;
+        const RING_INNER = 354;
+        const RING_CX = 507.5;
+        const RING_CY = 502.5;
+        const RING_SIZE = 1024;
+        const BAND = (RING_OUTER + RING_INNER) / 2 / RING_OUTER;
+        const STEP_DEG = 360 / 5;
+        const DELIVERY_FEE = 1500;
+
+        const RING_URL = "/src/assets/images/marble-ring.webp";
+        const GARNISH_SHEET = {
+          url: "/src/assets/images/yakoyo-props.webp",
+          w: 1264,
+          h: 848,
+        };
+        const SPOONS_SHEET = {
+          url: "/src/assets/images/gold-spoons.webp",
+          w: 1024,
+          h: 688,
+        };
+
+        const FLAVOURS = [
+          {
+            lines: ["JOLLOF /", "SUYA"],
+            label: "Jollof & Suya",
+            desc: "Smoky party jollof rice, yaji-spiced grilled beef suya, caramelized dodo, and crisp red onion.",
+            price: 7500,
+            bg: "#9C8FD0",
+            ink: "#34284A",
+            src: "/src/assets/images/coupe-0.webp",
+          },
+          {
+            lines: ["EGUSI /", "POUNDED YAM"],
+            label: "Egusi & Pounded Yam",
+            desc: "Golden melon-seed soup simmered with ugwu leaves and braised beef beside silky pounded yam.",
+            price: 8500,
+            bg: "#E8A0B4",
+            ink: "#4A1F33",
+            src: "/src/assets/images/coupe-1.webp",
+          },
+          {
+            lines: ["AMALA /", "EWEDU"],
+            label: "Amala & Ewedu",
+            desc: "Velvety yam-flour amala served abula-style with ewedu, gbegiri, bukka pepper stew, and beef.",
+            price: 8000,
+            bg: "#F5D4BA",
+            ink: "#5A3216",
+            src: "/src/assets/images/coupe-2.webp",
+          },
+          {
+            lines: ["EFO RIRO /", "DODO"],
+            label: "Efo Riro & Dodo",
+            desc: "Leafy Yoruba spinach stew with roasted tatashe, smoked catfish, tender goat meat, and sweet plantain.",
+            price: 9000,
+            bg: "#C49A9A",
+            ink: "#3B2222",
+            src: "/src/assets/images/coupe-3.webp",
+          },
+          {
+            lines: ["OFADA /", "AYAMASE"],
+            label: "Ofada & Ayamase",
+            desc: "Local unpolished ofada rice topped with emerald green pepper sauce, diced beef, egg, and dodo.",
+            price: 9500,
+            bg: "#EBD98A",
+            ink: "#2D2F63",
+            src: "/src/assets/images/coupe-4.webp",
+          },
+        ];
+
+        const PROP_DEFS = [
+          { key: "peppers", sheet: GARNISH_SHEET, box: [157, 63, 340, 295] },
+          { key: "plantain", sheet: GARNISH_SHEET, box: [128, 471, 404, 315] },
+          { key: "leaves", sheet: GARNISH_SHEET, box: [654, 158, 533, 512] },
+          { key: "spoonL", sheet: SPOONS_SHEET, box: [127, 381, 234, 211] },
+          { key: "spoonR", sheet: SPOONS_SHEET, box: [658, 380, 233, 218] },
+        ];
+
+        const root = document.documentElement;
+        const hero = document.getElementById("hero");
+        const stage = document.getElementById("stage");
+        const ringEl = document.getElementById("ring");
+        const ringShadowEl = document.getElementById("ringShadow");
+        const titleEl = document.getElementById("title");
+        const eyebrowEl = stage.querySelector(".eyebrow");
+        const flavourEl = document.getElementById("flavour");
+        const buyBtn = document.getElementById("buyBtn");
+        const menuBtn = document.getElementById("menuBtn");
+        const cartBtn = document.getElementById("cartBtn");
+        const cartCountEl = document.getElementById("cartCount");
+        const srStatus = document.getElementById("srStatus");
+        const backdrop = document.getElementById("backdrop");
+        const menuDrawer = document.getElementById("menuDrawer");
+        const cartDrawer = document.getElementById("cartDrawer");
+        const menuList = document.getElementById("menuList");
+        const togglePlayBtn = document.getElementById("togglePlayBtn");
+        const cartBody = document.getElementById("cartBody");
+        const cartFoot = document.getElementById("cartFoot");
+        const cartTotalEl = document.getElementById("cartTotal");
+        const checkoutBtn = document.getElementById("checkoutBtn");
+
+        const reduceMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+        let reducedMotion = reduceMotionQuery.matches;
+        let HOLD = reducedMotion ? 3000 : 1400;
+        let TURN = reducedMotion ? 1 : 500;
+
+        if (reduceMotionQuery.addEventListener) {
+          reduceMotionQuery.addEventListener("change", (ev) => {
+            reducedMotion = ev.matches;
+            HOLD = reducedMotion ? 3000 : 1400;
+            TURN = reducedMotion ? 1 : 500;
+          });
+        }
+
+        function hexToRgb(hex) {
+          const n = parseInt(hex.slice(1), 16);
+          return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+        }
+
+        function lerpColor(a, b, t) {
+          const r = Math.round(a[0] + (b[0] - a[0]) * t);
+          const g = Math.round(a[1] + (b[1] - a[1]) * t);
+          const bl = Math.round(a[2] + (b[2] - a[2]) * t);
+          return "rgb(" + r + "," + g + "," + bl + ")";
+        }
+
+        const RGB = FLAVOURS.map((f) => ({
+          bg: hexToRgb(f.bg),
+          ink: hexToRgb(f.ink),
+        }));
+
+        // cubic-bezier(0.42, 0, 0.58, 1) solved via Newton-Raphson iterations
+        function makeBezier(p1x, p1y, p2x, p2y) {
+          const cx = 3 * p1x;
+          const bx = 3 * (p2x - p1x) - cx;
+          const ax = 1 - cx - bx;
+          const cy = 3 * p1y;
+          const by = 3 * (p2y - p1y) - cy;
+          const ay = 1 - cy - by;
+          const sampleX = (t) => ((ax * t + bx) * t + cx) * t;
+          const sampleY = (t) => ((ay * t + by) * t + cy) * t;
+          const slopeX = (t) => (3 * ax * t + 2 * bx) * t + cx;
+          return function ease(x) {
+            if (x <= 0) return 0;
+            if (x >= 1) return 1;
+            let t = x;
+            for (let i = 0; i < 6; i++) {
+              const err = sampleX(t) - x;
+              const d = slopeX(t);
+              if (Math.abs(err) < 1e-6 || Math.abs(d) < 1e-6) break;
+              t -= err / d;
+            }
+            return sampleY(Math.max(0, Math.min(1, t)));
+          };
+        }
+
+        const easeInOut = makeBezier(0.42, 0, 0.58, 1);
+
+        function setFlavourLines(el, lines) {
+          el.textContent = "";
+          lines.forEach((line, idx) => {
+            if (idx > 0) el.appendChild(document.createElement("br"));
+            el.appendChild(document.createTextNode(line));
+          });
+        }
+
+        function formatNaira(amount) {
+          return "₦" + amount.toLocaleString("en-NG");
+        }
+
+        function mod5(n) {
+          return ((n % 5) + 5) % 5;
+        }
+
+        const coupes = [];
+        const shadows = [];
+        const props = {};
+        const menuButtons = [];
+
+        let geom = null;
+        let currentPos = 0;
+        let step = 0;
+        let shownLabelIdx = -1;
+        let lastActiveMenuIdx = -1;
+        let phaseStart = 0;
+        let lastFrameNow = 0;
+        let manualAnim = null;
+        let userPaused = false;
+        let openDrawerName = null;
+        let lastTriggerEl = null;
+        let buyFeedbackTimer = 0;
+
+        // Cart state: { [flavourIndex]: quantity }
+        const cart = {};
+        let customerName = "";
+        let lastOrder = null;
+
+        function isPaused() {
+          return userPaused || openDrawerName !== null;
+        }
+
+        function goToIndex(targetIdx) {
+          const base = manualAnim ? currentPos : step;
+          let diff = mod5(targetIdx - Math.round(base));
+          if (diff >= 3) diff -= 5;
+          const targetPos = base + diff;
+          if (Math.abs(targetPos - currentPos) < 0.001) return;
+          const duration = reducedMotion ? 1 : TURN * (Math.abs(diff) > 1 ? 1.25 : 1);
+          manualAnim = {
+            from: currentPos,
+            to: targetPos,
+            start: performance.now(),
+            duration,
+            endStep: mod5(targetIdx),
+          };
+          srStatus.textContent = "Showing " + FLAVOURS[mod5(targetIdx)].label;
+        }
+
+        function stepBy(delta) {
+          const origin = manualAnim ? manualAnim.endStep : step;
+          goToIndex(mod5(origin + delta));
+        }
+
+        function buildStageElements() {
+          const anchor = eyebrowEl;
+          for (let i = 0; i < FLAVOURS.length; i++) {
+            const sh = document.createElement("div");
+            sh.className = "coupe-shadow";
+            sh.setAttribute("aria-hidden", "true");
+
+            const img = document.createElement("img");
+            img.className = "coupe";
+            img.alt = "";
+            img.crossOrigin = "anonymous";
+            img.decoding = "async";
+            img.src = FLAVOURS[i].src;
+            img.addEventListener("error", () => {
+              img.classList.add("coupe-fallback");
+            });
+            img.addEventListener("click", () => {
+              const active = manualAnim ? manualAnim.endStep : step;
+              if (active !== i) goToIndex(i);
+            });
+
+            stage.insertBefore(sh, anchor);
+            stage.insertBefore(img, anchor);
+            shadows.push(sh);
+            coupes.push(img);
+          }
+
+          for (const def of PROP_DEFS) {
+            const el = document.createElement("div");
+            el.className = "prop";
+            el.setAttribute("aria-hidden", "true");
+            el.style.backgroundImage = 'url("' + def.sheet.url + '")';
+            stage.insertBefore(el, anchor);
+            props[def.key] = { el, def };
+          }
+        }
+
+        function buildMenu() {
+          menuList.textContent = "";
+          FLAVOURS.forEach((item, idx) => {
+            const li = document.createElement("li");
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "menu-item-btn";
+
+            const thumb = document.createElement("img");
+            thumb.className = "menu-thumb";
+            thumb.src = item.src;
+            thumb.alt = "";
+
+            const meta = document.createElement("div");
+            meta.className = "menu-meta";
+
+            const row = document.createElement("div");
+            row.className = "menu-row";
+
+            const name = document.createElement("span");
+            name.className = "menu-name";
+            name.textContent = "0" + (idx + 1) + ". " + item.label;
+
+            const price = document.createElement("span");
+            price.className = "menu-price";
+            price.textContent = formatNaira(item.price);
+
+            const desc = document.createElement("p");
+            desc.className = "menu-desc";
+            desc.textContent = item.desc;
+
+            row.append(name, price);
+            meta.append(row, desc);
+            btn.append(thumb, meta);
+            btn.addEventListener("click", () => {
+              goToIndex(idx);
+              closeDrawers();
+            });
+
+            li.appendChild(btn);
+            menuList.appendChild(li);
+            menuButtons.push(btn);
+          });
+        }
+
+        function updateMenuActive(idx) {
+          if (idx === lastActiveMenuIdx) return;
+          lastActiveMenuIdx = idx;
+          menuButtons.forEach((btn, i) => {
+            btn.classList.toggle("active", i === idx);
+          });
+        }
+
+        function getCartEntries() {
+          return Object.keys(cart)
+            .map((k) => ({ idx: Number(k), qty: cart[k] }))
+            .filter((entry) => entry.qty > 0);
+        }
+
+        function updateCartBadge() {
+          const totalQty = getCartEntries().reduce((sum, e) => sum + e.qty, 0);
+          cartCountEl.textContent = String(totalQty);
+          cartCountEl.classList.toggle("visible", totalQty > 0);
+          cartBtn.setAttribute(
+            "aria-label",
+            totalQty > 0 ? "Cart, " + totalQty + " item" + (totalQty === 1 ? "" : "s") : "Cart"
+          );
+        }
+
+        function renderCart() {
+          cartBody.textContent = "";
+          const entries = getCartEntries();
+
+          if (lastOrder) {
+            cartFoot.hidden = true;
+            const wrap = document.createElement("div");
+            wrap.className = "receipt";
+
+            const ref = document.createElement("div");
+            ref.className = "receipt-ref";
+            ref.textContent = "Order " + lastOrder.ref;
+
+            const heading = document.createElement("h3");
+            heading.textContent = "Order confirmed";
+
+            const msg = document.createElement("p");
+            const greeting = lastOrder.name ? lastOrder.name + ", your " : "Your ";
+            msg.textContent =
+              greeting +
+              lastOrder.count +
+              " bowl" +
+              (lastOrder.count === 1 ? "" : "s") +
+              " (" +
+              formatNaira(lastOrder.total) +
+              ") are being plated hot. Estimated delivery is 35 minutes.";
+
+            const resetBtn = document.createElement("button");
+            resetBtn.type = "button";
+            resetBtn.className = "secondary-btn";
+            resetBtn.textContent = "Start new order";
+            resetBtn.addEventListener("click", () => {
+              lastOrder = null;
+              renderCart();
+            });
+
+            wrap.append(ref, heading, msg, resetBtn);
+            cartBody.appendChild(wrap);
+            return;
+          }
+
+          if (entries.length === 0) {
+            cartFoot.hidden = true;
+            const active = FLAVOURS[mod5(Math.round(currentPos))];
+            const empty = document.createElement("div");
+            empty.className = "cart-empty";
+
+            const p = document.createElement("p");
+            p.textContent = "Your bag is empty. Add a hot ceramic bowl straight from the table.";
+
+            const addCurrent = document.createElement("button");
+            addCurrent.type = "button";
+            addCurrent.className = "secondary-btn";
+            addCurrent.textContent = "Add " + active.label;
+            addCurrent.addEventListener("click", () => {
+              addToCart(mod5(Math.round(currentPos)));
+            });
+
+            empty.append(p, addCurrent);
+            cartBody.appendChild(empty);
+            return;
+          }
+
+          const ul = document.createElement("ul");
+          ul.className = "cart-list";
+          let subtotal = 0;
+
+          for (const entry of entries) {
+            const item = FLAVOURS[entry.idx];
+            subtotal += item.price * entry.qty;
+
+            const li = document.createElement("li");
+            li.className = "cart-item";
+
+            const thumb = document.createElement("img");
+            thumb.className = "cart-thumb";
+            thumb.src = item.src;
+            thumb.alt = "";
+
+            const info = document.createElement("div");
+            info.className = "cart-info";
+
+            const name = document.createElement("div");
+            name.className = "cart-name";
+            name.textContent = item.label;
+
+            const unit = document.createElement("div");
+            unit.className = "cart-unit";
+            unit.textContent = formatNaira(item.price * entry.qty);
+
+            info.append(name, unit);
+
+            const group = document.createElement("div");
+            group.className = "qty-group";
+
+            const dec = document.createElement("button");
+            dec.type = "button";
+            dec.className = "qty-btn";
+            dec.textContent = "−";
+            dec.setAttribute("aria-label", "Remove one " + item.label);
+            dec.addEventListener("click", () => {
+              cart[entry.idx] = Math.max(0, (cart[entry.idx] || 0) - 1);
+              if (cart[entry.idx] === 0) delete cart[entry.idx];
+              updateCartBadge();
+              renderCart();
+            });
+
+            const val = document.createElement("span");
+            val.className = "qty-val";
+            val.textContent = String(entry.qty);
+
+            const inc = document.createElement("button");
+            inc.type = "button";
+            inc.className = "qty-btn";
+            inc.textContent = "+";
+            inc.setAttribute("aria-label", "Add one " + item.label);
+            inc.addEventListener("click", () => {
+              cart[entry.idx] = (cart[entry.idx] || 0) + 1;
+              updateCartBadge();
+              renderCart();
+            });
+
+            group.append(dec, val, inc);
+            li.append(thumb, info, group);
+            ul.appendChild(li);
+          }
+
+          cartBody.appendChild(ul);
+
+          const field = document.createElement("div");
+          field.className = "field-wrap";
+          const label = document.createElement("label");
+          label.className = "field-label";
+          label.htmlFor = "customerNameInput";
+          label.textContent = "Name for order (optional)";
+          const input = document.createElement("input");
+          input.id = "customerNameInput";
+          input.className = "field-input";
+          input.type = "text";
+          input.maxLength = 60;
+          input.placeholder = "e.g. Tunde";
+          input.value = customerName;
+          input.addEventListener("input", (ev) => {
+            customerName = ev.target.value;
+          });
+          field.append(label, input);
+          cartBody.appendChild(field);
+
+          cartTotalEl.textContent = formatNaira(subtotal + DELIVERY_FEE);
+          cartFoot.hidden = false;
+        }
+
+        function addToCart(idx) {
+          lastOrder = null;
+          cart[idx] = (cart[idx] || 0) + 1;
+          updateCartBadge();
+          renderCart();
+          srStatus.textContent = "Added " + FLAVOURS[idx].label + " to bag";
+        }
+
+        function openDrawer(name, trigger) {
+          lastTriggerEl = trigger;
+          openDrawerName = name;
+          backdrop.classList.add("open");
+          const isMenu = name === "menu";
+          menuDrawer.classList.toggle("open", isMenu);
+          cartDrawer.classList.toggle("open", !isMenu);
+          menuDrawer.setAttribute("aria-hidden", String(!isMenu));
+          cartDrawer.setAttribute("aria-hidden", String(isMenu));
+          menuBtn.setAttribute("aria-expanded", String(isMenu));
+          cartBtn.setAttribute("aria-expanded", String(!isMenu));
+          if (!isMenu) renderCart();
+          const closeBtn = (isMenu ? menuDrawer : cartDrawer).querySelector("[data-close-drawer]");
+          if (closeBtn) closeBtn.focus();
+        }
+
+        function closeDrawers() {
+          if (!openDrawerName) return;
+          openDrawerName = null;
+          backdrop.classList.remove("open");
+          menuDrawer.classList.remove("open");
+          cartDrawer.classList.remove("open");
+          menuDrawer.setAttribute("aria-hidden", "true");
+          cartDrawer.setAttribute("aria-hidden", "true");
+          menuBtn.setAttribute("aria-expanded", "false");
+          cartBtn.setAttribute("aria-expanded", "false");
+          phaseStart = performance.now();
+          if (lastTriggerEl) lastTriggerEl.focus();
+        }
+
+        function fitTitle(targetWidthU, maxHeightU, u) {
+          titleEl.style.width = "auto";
+          titleEl.style.fontSize = "100px";
+          const measuredW = titleEl.getBoundingClientRect().width || 600;
+          let size = (100 * (targetWidthU * u)) / measuredW;
+          const cap = maxHeightU * u;
+          if (size > cap) size = cap;
+          titleEl.style.fontSize = size.toFixed(2) + "px";
+        }
+
+        function layout() {
+          const W = window.innerWidth;
+          const H = window.innerHeight;
+          const portrait = W / H < 0.9;
+          document.body.classList.toggle("portrait", portrait);
+
+          let u;
+          let stageW;
+          let sh;
+          let R;
+          let big;
+          let small;
+          let bowlY;
+          let copyTop;
+          let titleTop;
+
+          if (portrait) {
+            u = Math.min(W / 390, H / 760);
+            stageW = 390;
+            sh = H / u;
+            root.style.setProperty("--hs", sh.toFixed(3));
+            R = 222;
+            big = 262;
+            small = 158;
+            const stackH = big + 22 + 138 + 20 + 50;
+            const top = 82;
+            const avail = sh - 70 - top;
+            bowlY = top + Math.max(0, (avail - stackH) * 0.45) + big / 2;
+            copyTop = bowlY + big / 2 + 22;
+            titleTop = copyTop + 158;
+
+            eyebrowEl.style.top = (copyTop * u).toFixed(2) + "px";
+            flavourEl.style.top = ((copyTop + 30) * u).toFixed(2) + "px";
+            buyBtn.style.top = ((copyTop + 92) * u).toFixed(2) + "px";
+            titleEl.style.top = (titleTop * u).toFixed(2) + "px";
+          } else {
+            u = H < 560 ? Math.min(W / 1440, H / 770) : Math.min(W / 1440, H / 900);
+            stageW = 1440;
+            sh = 900;
+            R = 430;
+            big = 470;
+            small = 292;
+            bowlY = 418;
+            eyebrowEl.style.top = "";
+            flavourEl.style.top = "";
+            buyBtn.style.top = "";
+            titleEl.style.top = "";
+          }
+
+          root.style.setProperty("--u", u.toFixed(5) + "px");
+
+          const cx = stageW / 2;
+          const cy = bowlY - R;
+          const D = (2 * R) / BAND;
+          const dPx = D * u;
+          const k = D / (2 * RING_OUTER);
+          const ri = (D / 2) * (RING_INNER / RING_OUTER) * u;
+          const ro = (D / 2) * u;
+
+          ringEl.style.width = dPx.toFixed(2) + "px";
+          ringEl.style.height = dPx.toFixed(2) + "px";
+          ringEl.style.backgroundImage = 'url("' + RING_URL + '")';
+          ringEl.style.backgroundSize = (RING_SIZE * k * u).toFixed(2) + "px auto";
+          ringEl.style.backgroundPosition =
+            ((D / 2 - RING_CX * k) * u).toFixed(2) +
+            "px " +
+            ((D / 2 - RING_CY * k) * u).toFixed(2) +
+            "px";
+
+          const mask =
+            "radial-gradient(circle closest-side, transparent " +
+            (ri - 1).toFixed(2) +
+            "px, #000 " +
+            (ri + 0.5).toFixed(2) +
+            "px, #000 " +
+            (ro - 1.5).toFixed(2) +
+            "px, transparent " +
+            ro.toFixed(2) +
+            "px)";
+          ringEl.style.maskImage = mask;
+          ringEl.style.webkitMaskImage = mask;
+
+          ringShadowEl.style.width = dPx.toFixed(2) + "px";
+          ringShadowEl.style.height = dPx.toFixed(2) + "px";
+          ringShadowEl.style.transform =
+            "translate3d(" +
+            ((cx - D / 2) * u).toFixed(2) +
+            "px," +
+            ((cy - D / 2 + 10) * u).toFixed(2) +
+            "px,0)";
+          ringShadowEl.style.background =
+            "radial-gradient(circle closest-side, transparent " +
+            Math.max(0, ri - 10 * u).toFixed(2) +
+            "px, rgba(25,12,45,0.16) " +
+            (ri + 6 * u).toFixed(2) +
+            "px, rgba(25,12,45,0.16) " +
+            (ro - 4 * u).toFixed(2) +
+            "px, transparent " +
+            (ro + 14 * u).toFixed(2) +
+            "px)";
+
+          const coupeSize = big / COUPE_FILL;
+          const coupePx = coupeSize * u;
+          const shadowSize = big * 1.12;
+          const shadowPx = shadowSize * u;
+
+          for (let i = 0; i < FLAVOURS.length; i++) {
+            coupes[i].style.width = coupePx.toFixed(2) + "px";
+            coupes[i].style.height = coupePx.toFixed(2) + "px";
+            shadows[i].style.width = shadowPx.toFixed(2) + "px";
+            shadows[i].style.height = shadowPx.toFixed(2) + "px";
+          }
+
+          const tBase = portrait ? Math.max(titleTop, sh - 170) : 0;
+          const placements = portrait
+            ? {
+                peppers: [-36, bowlY + 146, 98, -12],
+                plantain: [-20, bowlY + 242, 82, 6],
+                leaves: [298, bowlY + 154, 112, 6],
+                spoonL: [-44, tBase + 62, 150, 0],
+                spoonR: [284, tBase + 62, 150, 0],
+              }
+            : {
+                peppers: [-26, 174, 178, -12],
+                plantain: [24, 336, 134, 8],
+                leaves: [1216, 326, 214, 6],
+                spoonL: [86, 760, 210, 0],
+                spoonR: [1146, 760, 210, 0],
+              };
+
+          for (const key in placements) {
+            const [x, y, w, rot] = placements[key];
+            const { el, def } = props[key];
+            const [bx, by, bw, bh] = def.box;
+            const s = w / bw;
+            el.style.width = (w * u).toFixed(2) + "px";
+            el.style.height = (bh * s * u).toFixed(2) + "px";
+            el.style.backgroundSize =
+              (def.sheet.w * s * u).toFixed(2) + "px " + (def.sheet.h * s * u).toFixed(2) + "px";
+            el.style.backgroundPosition =
+              (-bx * s * u).toFixed(2) + "px " + (-by * s * u).toFixed(2) + "px";
+            el.style.transform =
+              "translate3d(" +
+              (x * u).toFixed(2) +
+              "px," +
+              (y * u).toFixed(2) +
+              "px,0) rotate(" +
+              rot +
+              "deg)";
+          }
+
+          fitTitle(portrait ? 350 : 1062, portrait ? 76 : 210, u);
+
+          geom = { u, cx, cy, R, D, big, small, coupeSize, shadowSize };
+          render(currentPos);
+        }
+
+        function render(p) {
+          if (!geom) return;
+          const { u, cx, cy, R, D, big, small, coupeSize, shadowSize } = geom;
+          const ratio = small / big;
+
+          ringEl.style.transform =
+            "translate3d(" +
+            ((cx - D / 2) * u).toFixed(2) +
+            "px," +
+            ((cy - D / 2) * u).toFixed(2) +
+            "px,0) rotate(" +
+            (p * STEP_DEG).toFixed(3) +
+            "deg)";
+
+          const frontNearest = mod5(Math.round(p));
+
+          for (let i = 0; i < 5; i++) {
+            let diff = mod5(i - p);
+            if (diff >= 2.5) diff -= 5;
+            const angleRad = ((90 - diff * STEP_DEG) * Math.PI) / 180;
+            const x = cx + R * Math.cos(angleRad);
+            const y = cy + R * Math.sin(angleRad);
+            const ad = Math.abs(diff);
+            const scale = ad <= 1 ? 1 + (ratio - 1) * ad : ratio - (ad - 1) * 0.08;
+            const rot = (p - i) * STEP_DEG;
+            const z = 4 + Math.round(100 - ad * 20);
+
+            const img = coupes[i];
+            img.style.zIndex = String(z);
+            img.style.transform =
+              "translate3d(" +
+              ((x - coupeSize / 2) * u).toFixed(2) +
+              "px," +
+              ((y - coupeSize / 2) * u).toFixed(2) +
+              "px,0) scale(" +
+              scale.toFixed(4) +
+              ") rotate(" +
+              rot.toFixed(3) +
+              "deg)";
+            img.classList.toggle("is-front", i === frontNearest);
+
+            const sh = shadows[i];
+            sh.style.zIndex = String(z - 1);
+            sh.style.transform =
+              "translate3d(" +
+              ((x - shadowSize / 2) * u).toFixed(2) +
+              "px," +
+              ((y - shadowSize / 2 + 0.05 * big * scale) * u).toFixed(2) +
+              "px,0) scale(" +
+              scale.toFixed(4) +
+              ")";
+          }
+
+          const baseFloor = Math.floor(p);
+          const t = p - baseFloor;
+          const fromIdx = mod5(baseFloor);
+          const toIdx = mod5(baseFloor + 1);
+
+          const bgColor = lerpColor(RGB[fromIdx].bg, RGB[toIdx].bg, t);
+          const inkColor = lerpColor(RGB[fromIdx].ink, RGB[toIdx].ink, t);
+
+          document.body.style.background = bgColor;
+          root.style.setProperty("--bg", bgColor);
+          root.style.setProperty("--ink", inkColor);
+
+          const showIdx = t < 0.5 ? fromIdx : toIdx;
+          if (showIdx !== shownLabelIdx) {
+            shownLabelIdx = showIdx;
+            setFlavourLines(flavourEl, FLAVOURS[showIdx].lines);
+          }
+
+          if (t < 0.5) {
+            flavourEl.style.opacity = String(1 - 2 * t);
+            flavourEl.style.transform = "translate3d(0," + (-2 * t * 8 * u).toFixed(2) + "px,0)";
+          } else {
+            const k = 1 - t;
+            flavourEl.style.opacity = String(1 - 2 * k);
+            flavourEl.style.transform = "translate3d(0," + (2 * k * 8 * u).toFixed(2) + "px,0)";
+          }
+
+          updateMenuActive(frontNearest);
+        }
+
+        function tick(now) {
+          if (!lastFrameNow) {
+            lastFrameNow = now;
+            phaseStart = now;
+          }
+          const dt = now - lastFrameNow;
+          lastFrameNow = now;
+
+          if (dt > 250) {
+            phaseStart += dt;
+            if (manualAnim) manualAnim.start += dt;
+          }
+
+          if (manualAnim) {
+            const raw = (now - manualAnim.start) / manualAnim.duration;
+            if (raw >= 1) {
+              step = manualAnim.endStep;
+              currentPos = step;
+              manualAnim = null;
+              phaseStart = now;
+            } else {
+              currentPos = manualAnim.from + (manualAnim.to - manualAnim.from) * easeInOut(raw);
+            }
+          } else if (isPaused()) {
+            phaseStart += dt;
+            currentPos = step;
+          } else {
+            const elapsed = now - phaseStart;
+            if (elapsed < HOLD) {
+              currentPos = step;
+            } else if (elapsed < HOLD + TURN) {
+              currentPos = step + easeInOut((elapsed - HOLD) / TURN);
+            } else {
+              step = (step + 1) % 5;
+              phaseStart += HOLD + TURN;
+              currentPos = step;
+            }
+          }
+
+          render(currentPos);
+          requestAnimationFrame(tick);
+        }
+
+        function preloadImage(src) {
+          return new Promise((resolve) => {
+            const img = new Image();
+            img.crossOrigin = "anonymous";
+            img.onload = resolve;
+            img.onerror = resolve;
+            img.src = src;
+          });
+        }
+
+        function bindInteractions() {
+          menuBtn.addEventListener("click", () => openDrawer("menu", menuBtn));
+          cartBtn.addEventListener("click", () => openDrawer("cart", cartBtn));
+          backdrop.addEventListener("click", closeDrawers);
+
+          document.querySelectorAll("[data-close-drawer]").forEach((btn) => {
+            btn.addEventListener("click", closeDrawers);
+          });
+
+          togglePlayBtn.addEventListener("click", () => {
+            userPaused = !userPaused;
+            togglePlayBtn.textContent = userPaused ? "Resume rotation" : "Pause rotation";
+            phaseStart = performance.now();
+          });
+
+          buyBtn.addEventListener("click", () => {
+            const active = manualAnim ? manualAnim.endStep : mod5(Math.round(currentPos));
+            addToCart(active);
+            buyBtn.textContent = "ADDED";
+            buyBtn.classList.add("added");
+            clearTimeout(buyFeedbackTimer);
+            buyFeedbackTimer = window.setTimeout(() => {
+              buyBtn.textContent = "BUY NOW";
+              buyBtn.classList.remove("added");
+            }, 950);
+          });
+
+          checkoutBtn.addEventListener("click", () => {
+            const entries = getCartEntries();
+            if (!entries.length) return;
+            const count = entries.reduce((sum, e) => sum + e.qty, 0);
+            const subtotal = entries.reduce((sum, e) => sum + FLAVOURS[e.idx].price * e.qty, 0);
+            const code = String(1000 + Math.floor(Math.random() * 9000));
+            lastOrder = {
+              ref: "#YK-" + code,
+              name: customerName.trim(),
+              count,
+              total: subtotal + DELIVERY_FEE,
+            };
+            Object.keys(cart).forEach((k) => delete cart[k]);
+            updateCartBadge();
+            renderCart();
+          });
+
+          window.addEventListener("keydown", (ev) => {
+            if (ev.key === "Escape") {
+              closeDrawers();
+              return;
+            }
+            if (openDrawerName) return;
+            if (ev.key === "ArrowRight") stepBy(1);
+            if (ev.key === "ArrowLeft") stepBy(-1);
+          });
+
+          let touchStartX = null;
+          let touchStartY = null;
+          hero.addEventListener(
+            "touchstart",
+            (ev) => {
+              if (ev.touches.length !== 1) return;
+              touchStartX = ev.touches[0].clientX;
+              touchStartY = ev.touches[0].clientY;
+            },
+            { passive: true }
+          );
+          hero.addEventListener(
+            "touchend",
+            (ev) => {
+              if (touchStartX === null || ev.changedTouches.length !== 1) return;
+              const dx = ev.changedTouches[0].clientX - touchStartX;
+              const dy = ev.changedTouches[0].clientY - touchStartY;
+              touchStartX = null;
+              touchStartY = null;
+              if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+                stepBy(dx < 0 ? 1 : -1);
+              }
+            },
+            { passive: true }
+          );
+
+          window.addEventListener("resize", layout);
+        }
+
+        const assets = [
+          RING_URL,
+          GARNISH_SHEET.url,
+          SPOONS_SHEET.url,
+          ...FLAVOURS.map((f) => f.src),
+        ];
+
+        const fontsReady =
+          document.fonts && document.fonts.ready
+            ? Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 2500))])
+            : Promise.resolve();
+
+        Promise.all([...assets.map(preloadImage), fontsReady]).then(() => {
+          buildStageElements();
+          buildMenu();
+          bindInteractions();
+          layout();
+          hero.classList.add("ready");
+          requestAnimationFrame((now) => {
+            phaseStart = now;
+            lastFrameNow = now;
+            requestAnimationFrame(tick);
+          });
+        });
+      })();
+    </script>
+  </body>
+</html>
